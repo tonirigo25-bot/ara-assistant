@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ara - Panel</title>
+  <style>
+    :root{--bg:#0b0f19;--card:#121a2a;--muted:#8aa0c2;--text:#e7eefc;--line:#24324d;--good:#2bd576;--bad:#ff5c5c;}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#070a12, #0b0f19);color:var(--text);}
+    .wrap{max-width:1100px;margin:0 auto;padding:18px;}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+    .title{display:flex;flex-direction:column;gap:2px}
+    h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+    .sub{color:var(--muted);font-size:12px}
+    .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+    .btn{border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--text);padding:8px 10px;border-radius:10px;cursor:pointer;font-size:13px}
+    .btn:hover{background:rgba(255,255,255,.05)}
+    .btn.active{border-color:#4f82ff;background:rgba(79,130,255,.12)}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .card{background:rgba(18,26,42,.82);border:1px solid rgba(36,50,77,.9);border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+    .kpi{grid-column:span 3}
+    .kpi .label{color:var(--muted);font-size:12px;margin-bottom:6px}
+    .kpi .value{font-size:22px;font-weight:800}
+    .kpi .delta{margin-top:6px;font-size:12px;color:var(--muted)}
+    .delta b{font-weight:800}
+    .row2{grid-column:span 7}
+    .row2b{grid-column:span 5}
+    .sectionTitle{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+    .sectionTitle .h{font-weight:800}
+    .sectionTitle .m{color:var(--muted);font-size:12px}
+    .bars{display:flex;flex-direction:column;gap:10px}
+    .barRow{display:grid;grid-template-columns:140px 1fr 120px;gap:10px;align-items:center}
+    .barName{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .barTrack{height:10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden}
+    .barFill{height:100%;border-radius:999px;background:linear-gradient(90deg, rgba(79,130,255,.9), rgba(43,213,118,.85));width:0%}
+    .barVal{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted);font-size:12px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px 8px;border-bottom:1px solid rgba(36,50,77,.8);font-size:13px}
+    th{color:var(--muted);font-weight:600;text-align:left}
+    .tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);font-size:12px;color:var(--muted)}
+    .right{text-align:right}
+    .small{font-size:12px;color:var(--muted)}
+    .spark{width:100%;height:120px;border:1px solid rgba(36,50,77,.8);border-radius:12px;background:rgba(255,255,255,.02);padding:8px;box-sizing:border-box}
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:12px}
+    a.link{color:#9bb8ff;text-decoration:none}
+    a.link:hover{text-decoration:underline}
+    @media (max-width:980px){
+      .kpi{grid-column:span 6}
+      .row2,.row2b{grid-column:span 12}
+      .barRow{grid-template-columns:120px 1fr 110px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Ara — Panel</h1>
+        <div class="sub" id="subtitle">Cargando…</div>
+      </div>
+      <div class="filters" id="filters">
+        <button class="btn active" data-period="day">Hoy</button>
+        <button class="btn" data-period="week">Semana</button>
+        <button class="btn" data-period="month">Mes</button>
+        <button class="btn" data-period="cycle">Ciclo (nómina)</button>
+        <button class="btn" data-period="year">Año</button>
+        <button class="btn" id="exportBtn">Exportar CSV</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card kpi">
+        <div class="label">Gastos</div>
+        <div class="value" id="kpiExpense">—</div>
+        <div class="delta" id="kpiExpenseDelta">—</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Ingresos</div>
+        <div class="value" id="kpiIncome">—</div>
+        <div class="delta" id="kpiIncomeDelta">—</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Balance</div>
+        <div class="value" id="kpiBalance">—</div>
+        <div class="delta" id="kpiBalanceDelta">—</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Movimientos</div>
+        <div class="value" id="kpiCount">—</div>
+        <div class="delta small" id="kpiRange">—</div>
+      </div>
+
+      <div class="card row2">
+        <div class="sectionTitle">
+          <div class="h">Evolución (gastos e ingresos)</div>
+          <div class="m">últimos días del periodo</div>
+        </div>
+        <div class="spark">
+          <svg id="sparkSvg" viewBox="0 0 1000 200" width="100%" height="100%" preserveAspectRatio="none">
+            <polyline id="sparkExpense" fill="none" stroke="rgba(255,92,92,.9)" stroke-width="3" points="" />
+            <polyline id="sparkIncome" fill="none" stroke="rgba(43,213,118,.9)" stroke-width="3" points="" />
+          </svg>
+        </div>
+        <div class="small" style="margin-top:8px">Rojo: gastos · Verde: ingresos</div>
+      </div>
+
+      <div class="card row2b">
+        <div class="sectionTitle">
+          <div class="h">Top categorías (gasto)</div>
+          <div class="m">del periodo seleccionado</div>
+        </div>
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div class="card" style="grid-column:span 12">
+        <div class="sectionTitle">
+          <div class="h">Últimos movimientos</div>
+          <div class="m" id="tableHint">—</div>
+        </div>
+        <div style="overflow:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Categoría</th>
+                <th>Nota</th>
+                <th class="right">Importe</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>Panel en español · Fechas España</div>
+      <div><a class="link" href="/app" target="_self">Recargar</a></div>
+    </div>
+  </div>
+
+<script>
+  const fmtEUR = (cents) => (cents/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+  const fmtDT  = (iso) => new Date(iso).toLocaleString('es-ES',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+  let period = 'day';
+
+  function setActiveButton(p){
+    document.querySelectorAll('#filters .btn[data-period]').forEach(b=>{
+      b.classList.toggle('active', b.dataset.period===p);
+    });
+  }
+
+  async function load(){
+    const s = await fetch(`/api/summary?period=${encodeURIComponent(period)}`).then(r=>r.json());
+    const e = await fetch(`/api/entries?period=${encodeURIComponent(period)}&limit=200`).then(r=>r.json());
+
+    // header
+    document.getElementById('subtitle').textContent = `${s.user_name} · Periodo: ${label(period)} · Actualizado: ${new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}`;
+    document.getElementById('kpiRange').textContent = `${fmtDT(s.start)} → ${fmtDT(s.end)}`;
+
+    // KPIs
+    document.getElementById('kpiExpense').textContent = fmtEUR(s.expense_cents);
+    document.getElementById('kpiIncome').textContent  = fmtEUR(s.income_cents);
+    document.getElementById('kpiBalance').textContent = fmtEUR(s.balance_cents);
+    document.getElementById('kpiCount').textContent   = (s.expense_count + s.income_count).toLocaleString('es-ES');
+
+    // deltas vs prev
+    document.getElementById('kpiExpenseDelta').innerHTML = deltaLine('vs anterior', s.compare.d_expense_cents, true);
+    document.getElementById('kpiIncomeDelta').innerHTML  = deltaLine('vs anterior', s.compare.d_income_cents, false);
+    document.getElementById('kpiBalanceDelta').innerHTML = deltaLine('vs anterior', (s.compare.d_income_cents - s.compare.d_expense_cents), false);
+
+    // bars
+    const bars = document.getElementById('bars');
+    bars.innerHTML = '';
+    const top = (s.top_categories || []).slice(0,10);
+    const max = top.reduce((m,x)=>Math.max(m, x.sum_cents||0), 0) || 1;
+    top.forEach(row=>{
+      const pct = Math.max(2, Math.round((row.sum_cents/max)*100));
+      const div = document.createElement('div');
+      div.className='barRow';
+      div.innerHTML = `
+        <div class="barName">${escapeHtml(row.category || 'otros')}</div>
+        <div class="barTrack"><div class="barFill" style="width:${pct}%"></div></div>
+        <div class="barVal">${fmtEUR(row.sum_cents)} · ${row.count}</div>
+      `;
+      bars.appendChild(div);
+    });
+    if(!top.length){
+      bars.innerHTML = `<div class="small">Aún no hay gastos suficientes en este periodo.</div>`;
+    }
+
+    // spark
+    drawSpark(s.timeseries || []);
+
+    // table
+    document.getElementById('tableHint').textContent = `Mostrando hasta ${e.length} movimientos`;
+    const tb = document.getElementById('tbody');
+    tb.innerHTML = '';
+    e.slice(0,30).forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${fmtDT(r.created_at)}</td>
+        <td><span class="tag">${r.type==='expense'?'Gasto':(r.type==='income'?'Ingreso':r.type)}</span></td>
+        <td>${escapeHtml(r.category || 'otros')}</td>
+        <td>${escapeHtml(r.note || '')}</td>
+        <td class="right">${r.type==='expense' || r.type==='income' ? fmtEUR(r.amount_cents||0) : ''}</td>
+      `;
+      tb.appendChild(tr);
+    });
+
+    // export
+    document.getElementById('exportBtn').onclick = () => { window.location = `/api/export.csv?period=${encodeURIComponent(period)}`; };
+  }
+
+  function label(p){
+    return ({day:'Hoy',week:'Semana',month:'Mes',cycle:'Ciclo',year:'Año'})[p] || p;
+  }
+
+  function deltaLine(txt, cents, isBadWhenPositive){
+    const sign = cents>0?'+':(cents<0?'-':'');
+    const abs = Math.abs(cents);
+    let color = '#8aa0c2';
+    if (cents!==0){
+      const worse = isBadWhenPositive ? (cents>0) : (cents<0);
+      color = worse ? 'var(--bad)' : 'var(--good)';
+    }
+    return `<span style="color:var(--muted)">${txt}:</span> <b style="color:${color}">${sign}${fmtEUR(abs)}</b>`;
+  }
+
+  function drawSpark(ts){
+    // keep last 30 points
+    const data = ts.slice(-30);
+    const xs = data.map((_,i)=> i);
+    const exp = data.map(d=> d.expense_cents||0);
+    const inc = data.map(d=> d.income_cents||0);
+
+    const maxY = Math.max(1, ...exp, ...inc);
+    const minY = 0;
+
+    const toPoints = (arr) => arr.map((v,i)=>{
+      const x = (i/(Math.max(1,arr.length-1))) * 1000;
+      const y = 200 - ((v-minY)/(maxY-minY)) * 200;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+
+    document.getElementById('sparkExpense').setAttribute('points', toPoints(exp));
+    document.getElementById('sparkIncome').setAttribute('points', toPoints(inc));
+  }
+
+  function escapeHtml(s){
+    return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  }
+
+  document.querySelectorAll('#filters .btn[data-period]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      period = btn.dataset.period;
+      setActiveButton(period);
+      load();
+    });
+  });
+
+  load();
+</script>
+</body>
+</html>

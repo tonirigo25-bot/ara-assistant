@@ -1,0 +1,23 @@
+﻿services:
+  - type: web
+    name: ara-assistant
+    env: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: node server.js
+    healthCheckPath: /health
+    disk:
+      name: ara-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DB_FILE
+        value: /var/data/ara.db
+      - key: WEBHOOK_PATH
+        value: /telegram
+      - key: USER_NAME
+        value: Sr Rigo
+      - key: BOT_TOKEN
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
